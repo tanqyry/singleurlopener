@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Open URL</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 2rem; max-width: 720px; margin: 0 auto; }
+    label, input, button { font-size: 1rem; }
+    input { width: 70%; padding: .5rem; margin-right: .5rem; }
+    button { padding: .5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Open URL</h1>
+  <form id="openForm">
+    <label for="url">Enter URL:</label>
+    <input id="url" name="url" type="text" placeholder="https://example.com or example.com" autocomplete="off" required />
+    <button type="submit">Go</button>
+  </form>
+
+  <script>
+    (function () {
+      const form = document.getElementById('openForm');
+      const input = document.getElementById('url');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let value = input.value.trim();
+        if (!value) return;
+
+        // Reject dangerous schemes explicitly
+        const lower = value.toLowerCase();
+        if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) {
+          alert('Invalid or unsafe URL scheme.');
+          return;
+        }
+
+        let url;
+        try {
+          url = new URL(value);
+        } catch (_) {
+          // If no scheme was provided, try https
+          try {
+            url = new URL('https://' + value);
+          } catch (_) {
+            alert('Invalid URL');
+            return;
+          }
+        }
+
+        // Allow only http(s)
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          alert('Only http and https URLs are allowed.');
+          return;
+        }
+
+        // Navigate, replacing current tab
+        window.location.href = url.href;
+      });
+    })();
+  </script>
+</body>
+</html>
